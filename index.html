@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球資金流動監控儀表板 | Global Fund Flow Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --up: #2ea043;    /* 綠升 */
+      --down: #f85149;  /* 紅跌 */
+      --accent: #58a6ff;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 1.5rem; margin: 0; }
+    .badge {
+      background: #1f242c;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .card-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+    .card-val { font-size: 1.8rem; font-weight: 700; }
+    .card-sub { font-size: 0.85rem; margin-top: 6px; }
+    .pos { color: var(--up); }
+    .neg { color: var(--down); }
+    .chart-box { height: 360px; margin-bottom: 24px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .tag {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .tag-in { background: rgba(46, 160, 67, 0.2); color: var(--up); }
+    .tag-out { background: rgba(248, 81, 73, 0.2); color: var(--down); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>🌐 全球資金流動監控儀表板</h1>
+      <div style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">
+        跨資產 ETF 資金流向強度 (CMF-20) 與美聯儲宏觀流動性追蹤
+      </div>
+    </div>
+    <div class="badge" id="updated-at">載入中...</div>
+  </header>
+
+  <div class="macro-grid" id="macro-cards"></div>
+
+  <div class="card chart-box">
+    <div class="card-title">跨資產 20 日資金流向強度對比 (Chaikin Money Flow)</div>
+    <canvas id="flowChart"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom: 12px;">全球核心資產 ETF 資金流向明細</div>
+    <table>
+      <thead>
+        <tr>
+          <th>代號</th>
+          <th>資產名稱</th>
+          <th>類別</th>
+          <th>最新價</th>
+          <th>5日漲跌</th>
+          <th>20日漲跌</th>
+          <th>日均成交額(億$)</th>
+          <th>CMF資金強度</th>
+          <th>狀態判定</th>
+        </tr>
+      </thead>
+      <tbody id="etf-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+async function loadDashboard() {
+  const res = await fetch('./data.json?t=' + Date.now());
+  const data = await res.json();
+
+  document.getElementById('updated-at').innerText = '最後更新：' + data.updated_at;
+
+  // 渲染宏觀流動性卡片
+  const m = data.macro;
+  const macroItems = [
+    { title: '美國 10 年期國債收益率 (DGS10)', val: m.us_10y_yield.value + '%', chg: m.us_10y_yield.change_5d, unit: '%', date: m.us_10y_yield.date },
+    { title: '美聯儲隔夜逆回購餘額 (ON RRP)', val: '$' + m.fed_rrp.value + 'B', chg: m.fed_rrp.change_5d, unit: 'B', date: m.fed_rrp.date },
+    { title: '廣義美元指數 (DTWEXBGS)', val: m.usd_index.value, chg: m.usd_index.change_5d, unit: '', date: m.usd_index.date }
+  ];
+
+  document.getElementById('macro-cards').innerHTML = macroItems.map(item => `
+    <div class="card">
+      <div class="card-title">${item.title}</div>
+      <div class="card-val">${item.val}</div>
+      <div class="card-sub">
+        5日變動：<span class="${item.chg >= 0 ? 'pos' : 'neg'}">${item.chg >= 0 ? '+' : ''}${item.chg}${item.unit}</span>
+        <span style="color: var(--muted); margin-left: 8px;">(${item.date})</span>
+      </div>
+    </div>
+  `).join('');
+
+  // 渲染表格
+  const flows = data.etf_flows.sort((a, b) => b.cmf_20 - a.cmf_20);
+  document.getElementById('etf-table').innerHTML = flows.map(row => `
+    <tr>
+      <td><strong>${row.ticker}</strong></td>
+      <td>${row.name}</td>
+      <td style="color: var(--muted);">${row.category}</td>
+      <td>$${row.price}</td>
+      <td class="${row.ret_5d >= 0 ? 'pos' : 'neg'}">${row.ret_5d >= 0 ? '+' : ''}${row.ret_5d}%</td>
+      <td class="${row.ret_20d >= 0 ? 'pos' : 'neg'}">${row.ret_20d >= 0 ? '+' : ''}${row.ret_20d}%</td>
+      <td>${row.dollar_vol_5d_B}</td>
+      <td class="${row.cmf_20 >= 0 ? 'pos' : 'neg'}"><strong>${row.cmf_20}</strong></td>
+      <td><span class="tag ${row.cmf_20 >= 0 ? 'tag-in' : 'tag-out'}">${row.status}</span></td>
+    </tr>
+  `).join('');
+
+  // 渲染 Chart.js 橫向條形圖
+  const ctx = document.getElementById('flowChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: flows.map(d => `${d.ticker} (${d.name})`),
+      datasets: [{
+        label: '20日資金流向強度 (CMF)',
+        data: flows.map(d => d.cmf_20),
+        backgroundColor: flows.map(d => d.cmf_20 >= 0 ? 'rgba(46, 160, 67, 0.75)' : 'rgba(248, 81, 73, 0.75)'),
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#30363d' }, ticks: { color: '#8b949e' } },
+        y: { grid: { display: false }, ticks: { color: '#e6edf3' } }
+      }
+    }
+  });
+}
+loadDashboard();
+</script>
+</body>
+</html>

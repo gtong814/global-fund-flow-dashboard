@@ -1,0 +1,38 @@
+name: Auto Update Global Fund Flows
+
+on:
+  schedule:
+    - cron: '30 22 * * 1-5'  # UTC 22:30 = 香港時間 06:30 (週二至週六，美股收市後)
+    - cron: '0 9 * * 1-5'    # UTC 09:00 = 香港時間 17:00 (週一至週五，港股收市後)
+  workflow_dispatch:         # 允許在 GitHub 網頁手動一鍵觸發
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install yfinance pandas numpy
+
+      - name: Run flow tracker script
+        run: |
+          python fetch_flows.py
+
+      - name: Commit and push updated data.json
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data.json
+          git commit -m "Auto update global fund flows data" || exit 0
+          git push

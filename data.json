@@ -1,20 +1,20 @@
 {
-  "updated_at": "2026-12-18 23:36 HKT",
+  "updated_at": "2026-12-19 09:27 HKT",
   "macro": {
     "us_10y_yield": {
-      "date": "2026-12-16",
-      "value": 4.9,
-      "change_5d": -0.02
+      "date": "N/A",
+      "value": 0,
+      "change_5d": 0
     },
     "fed_rrp": {
-      "date": "2026-12-17",
-      "value": 19.5,
-      "change_5d": 16.86
+      "date": "N/A",
+      "value": 0,
+      "change_5d": 0
     },
     "usd_index": {
-      "date": "2026-12-11",
-      "value": 125.16,
-      "change_5d": 0.57
+      "date": "N/A",
+      "value": 0,
+      "change_5d": 0
     }
   },
   "etf_flows": [
@@ -22,43 +22,43 @@
       "ticker": "SPY",
       "name": "標普500 (美股核心)",
       "category": "股票",
-      "price": 721.16,
-      "ret_5d": 2.25,
-      "ret_20d": 0.74,
-      "dollar_vol_5d_B": 401.46,
-      "cmf_20": -0.001,
+      "price": NaN,
+      "ret_5d": NaN,
+      "ret_20d": NaN,
+      "dollar_vol_5d_B": 470.92,
+      "cmf_20": -0.01,
       "status": "溫和流出"
     },
     {
       "ticker": "QQQ",
       "name": "納斯達克100 (科技)",
       "category": "股票",
-      "price": 668.6,
-      "ret_5d": 4.38,
-      "ret_20d": 3.65,
-      "dollar_vol_5d_B": 265.48,
-      "cmf_20": 0.045,
+      "price": NaN,
+      "ret_5d": NaN,
+      "ret_20d": NaN,
+      "dollar_vol_5d_B": 308.51,
+      "cmf_20": 0.037,
       "status": "溫和流入"
     },
     {
       "ticker": "EEM",
       "name": "新興市場 ETF",
       "category": "股票",
-      "price": 56.65,
-      "ret_5d": 0.25,
-      "ret_20d": 1.23,
-      "dollar_vol_5d_B": 16.09,
-      "cmf_20": 0.026,
+      "price": NaN,
+      "ret_5d": NaN,
+      "ret_20d": NaN,
+      "dollar_vol_5d_B": 18.88,
+      "cmf_20": 0.019,
       "status": "溫和流入"
     },
     {
       "ticker": "FXI",
       "name": "中國大盤 ETF",
       "category": "股票",
-      "price": 30.52,
-      "ret_5d": -1.13,
-      "ret_20d": -2.16,
-      "dollar_vol_5d_B": 6.04,
+      "price": NaN,
+      "ret_5d": NaN,
+      "ret_20d": NaN,
+      "dollar_vol_5d_B": 7.26,
       "cmf_20": -0.178,
       "status": "顯著流出"
     },
@@ -66,43 +66,43 @@
       "ticker": "TLT",
       "name": "20年+美國國債",
       "category": "債券",
-      "price": 80.29,
-      "ret_5d": -1.82,
-      "ret_20d": 0.33,
-      "dollar_vol_5d_B": 28.57,
-      "cmf_20": -0.064,
+      "price": NaN,
+      "ret_5d": NaN,
+      "ret_20d": NaN,
+      "dollar_vol_5d_B": 34.2,
+      "cmf_20": -0.063,
       "status": "溫和流出"
     },
     {
       "ticker": "HYG",
       "name": "高收益企業債",
       "category": "債券",
-      "price": 76.07,
-      "ret_5d": -0.07,
-      "ret_20d": -0.09,
-      "dollar_vol_5d_B": 24.99,
-      "cmf_20": -0.044,
+      "price": NaN,
+      "ret_5d": NaN,
+      "ret_20d": NaN,
+      "dollar_vol_5d_B": 29.18,
+      "cmf_20": -0.052,
       "status": "溫和流出"
     },
     {
       "ticker": "BIL",
       "name": "1-3月短債 (現金替代)",
       "category": "現金/貨幣",
-      "price": 91.57,
-      "ret_5d": 0.07,
-      "ret_20d": 0.33,
-      "dollar_vol_5d_B": 8.17,
-      "cmf_20": 0.28,
+      "price": NaN,
+      "ret_5d": NaN,
+      "ret_20d": NaN,
+      "dollar_vol_5d_B": 9.37,
+      "cmf_20": 0.267,
       "status": "強勢流入"
     },
     {
       "ticker": "GLD",
       "name": "SPDR 黃金 ETF",
       "category": "商品/避險",
-      "price": 332.97,
-      "ret_5d": -2.29,
-      "ret_20d": -0.66,
-      "dollar_vol_5d_B": 21.45,
+      "price": NaN,
+      "ret_5d": NaN,
+      "ret_20d": NaN,
+      "dollar_vol_5d_B": 24.69,
       "cmf_20": 0.008,
       "status": "溫和流入"
     },
@@ -110,11 +110,11 @@
       "ticker": "UUP",
       "name": "美元指數 ETF",
       "category": "匯率",
-      "price": 30.47,
-      "ret_5d": 0.98,
-      "ret_20d": 2.82,
-      "dollar_vol_5d_B": 0.63,
-      "cmf_20": 0.098,
+      "price": NaN,
+      "ret_5d": NaN,
+      "ret_20d": NaN,
+      "dollar_vol_5d_B": 0.76,
+      "cmf_20": 0.09,
       "status": "溫和流入"
     }
   ]
